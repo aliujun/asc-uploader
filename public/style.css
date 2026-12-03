@@ -446,6 +446,13 @@ button.danger {
 	white-space: pre-wrap;
 	word-break: break-all;
 }
+/* 任务日志：警告 / 错误行高亮（深底配色） */
+.task-progress .log .log-line.warn {
+	color: #fbbf24;
+}
+.task-progress .log .log-line.error {
+	color: #f87171;
+}
 .stage-badge {
 	display: inline-block;
 	padding: 3px 10px;
@@ -959,4 +966,55 @@ textarea {
 .config-item.expiring {
 	border-left: 3px solid var(--warn);
 	background: rgba(217, 119, 6, 0.06);
+}
+
+/* App 备案页：字段展示行（label + 值） */
+.beian-field {
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+	padding: 8px 0;
+	border-bottom: 1px dashed rgba(0, 0, 0, 0.08);
+}
+.beian-field:last-child {
+	border-bottom: none;
+}
+.beian-field > label {
+	flex: 0 0 130px;
+	font-weight: 600;
+	font-size: 13px;
+	color: var(--text-secondary, #555);
+	padding-top: 2px;
+}
+.beian-field .beian-value {
+	flex: 1;
+	min-width: 0;
+	word-break: break-all;
+	font-family: var(--mono, Consolas, monospace);
+	font-size: 12px;
+	line-height: 1.6;
+	padding-top: 2px;
+}
+.beian-field .beian-value.plain {
+	font-family: inherit;
+}
+.beian-textarea {
+	width: 100%;
+	box-sizing: border-box;
+	font-family: var(--mono, Consolas, monospace);
+	font-size: 12px;
+	word-break: break-all;
+	resize: none;
+	overflow: hidden;
+}
+.beian-actions {
+	display: flex;
+	gap: 8px;
+	margin-top: 12px;
+	flex-wrap: wrap;
+}
+.beian-certs-switch {
+	display: inline-flex;
+	gap: 6px;
+	margin-left: 8px;
 }

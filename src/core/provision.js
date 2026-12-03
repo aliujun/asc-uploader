@@ -215,4 +215,10 @@ function typeLabel(type) {
   return TYPE_LABELS[type] || type || '未知类型';
 }
 
-module.exports = { parseEmbeddedProfile, typeLabel };
+module.exports = {
+  parseEmbeddedProfile,
+  typeLabel,
+  // 以下两个纯函数导出供 App 备案信息提取（ios-cert-info.js）复用
+  extractPlistBuffer,
+  extractProfileInfo,
+};

@@ -6,9 +6,10 @@ const express = require('express');
 /** 装配 express 应用：静态资源 + 各路由 + 错误兜底 */
 function createApp() {
   const app = express();
-  // /api/ipa 使用原始流式 body，必须先于 json parser 挂载
+  // /api/ipa 与 /api/beian 使用原始流式 body，必须先于 json parser 挂载
   const ipaRoute = require('./routes/ipa');
   app.use('/api/ipa', ipaRoute.router);
+  app.use('/api/beian', require('./routes/beian').router);
 
   app.use(express.json({ limit: '10mb' }));
   app.use(express.static(path.join(__dirname, '..', '..', 'public')));

@@ -133,9 +133,14 @@ router.put('/', async (req, res) => {
   });
 
   // 'aborted' 事件已废弃：请求流关闭（含客户端中途断开）统一触发 'close'，
-  // 已走完 end/fail 流程的忽略，仅客户端中途断开时清理半成品文件
+  // 已走完 end/fail 流程的忽略，仅客户端中途断开时清理半成品文件。
+  // 注意：Node 18+ 在请求体完整接收（end 已触发）后也会立即触发 close，
+  // 属正常流关闭，此时不能销毁写流/删文件（否则落盘文件被截断或误删）
   req.on('close', () => {
     if (aborted || settled) {
+      return;
+    }
+    if (req.readableEnded) {
       return;
     }
     aborted = true;

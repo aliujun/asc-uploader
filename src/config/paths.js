@@ -9,6 +9,7 @@ const SUB_DIRS = {
   keys: 'keys',
   certs: 'certs',
   ipaCache: 'ipa-cache',
+  beianTmp: 'beian-tmp',
 };
 
 /**
@@ -46,7 +47,7 @@ function getDir(name) {
  * @returns {Promise<void>}
  */
 async function ensureDirs() {
-  const targets = [getDir(), getDir('keys'), getDir('certs'), getDir('ipaCache')];
+  const targets = [getDir(), getDir('keys'), getDir('certs'), getDir('ipaCache'), getDir('beianTmp')];
   await Promise.all(targets.map((dir) => fs.mkdir(dir, { recursive: true })));
 }
 

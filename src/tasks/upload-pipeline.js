@@ -294,6 +294,8 @@ function readSlice(filePath, offset, length) {
 async function pollUploadState(client, uploadId, hooks, signal) {
   const startedAt = Date.now();
   let interval = POLL_START_MS;
+  /** 已输出过明细的警告 key 集合，避免多轮轮询重复刷屏 */
+  const loggedWarnings = new Set();
   for (;;) {
     if (Date.now() - startedAt > VALIDATE_TIMEOUT_MS) {
       throw new Error('Apple 校验超时（超过 60 分钟），请稍后在 Builds 页确认结果');
@@ -309,6 +311,7 @@ async function pollUploadState(client, uploadId, hooks, signal) {
     console.log(`${c.cyan('[校验轮询]')} ${c.gray(`buildUpload=${uploadId} state=${state}，原始响应：${JSON.stringify(stateObj).slice(0, 600)}`)}`);
     const warnCount = Array.isArray(stateObj.warnings) ? stateObj.warnings.length : 0;
     hooks.log(`Apple 校验状态：${uploadStateText(state)}${warnCount > 0 ? `（含 ${warnCount} 条警告）` : ''}`);
+    logValidationWarnings(stateObj.warnings, hooks, loggedWarnings);
     if (state === 'FAILED') {
       throw new Error(buildValidationErrorMessage(stateObj.errors));
     }
@@ -317,6 +320,33 @@ async function pollUploadState(client, uploadId, hooks, signal) {
       return;
     }
   }
+}
+
+/**
+ * 逐条输出校验警告明细到任务日志（warn 级别，终端黄色、前端日志面板高亮）。
+ * 相同内容只输出一次，避免多轮轮询重复刷屏。
+ * 官方 StateDetail 结构：{ code: string, description: string }
+ * @param {Array<Object>|null} warnings state.warnings 明细
+ * @param {Object} hooks 任务回调
+ * @param {Set<string>} loggedWarnings 已输出过的警告 key 集合
+ * @returns {void}
+ */
+function logValidationWarnings(warnings, hooks, loggedWarnings) {
+  if (!Array.isArray(warnings) || warnings.length === 0) {
+    return;
+  }
+  warnings.forEach((item) => {
+    const detail = `${item.code ? `[${item.code}] ` : ''}${item.description || item.message || ''}`.trim();
+    if (!detail) {
+      return;
+    }
+    const key = `${item.code || ''}|${detail}`;
+    if (loggedWarnings.has(key)) {
+      return;
+    }
+    loggedWarnings.add(key);
+    hooks.log(`校验警告：${detail}`, 'warn');
+  });
 }
 
 /**

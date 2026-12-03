@@ -156,7 +156,7 @@ async function persist() {
  * @returns {void}
  */
 function addLog(task, message, level) {
-  task.logs.push({ time: new Date().toISOString(), message });
+  task.logs.push({ time: new Date().toISOString(), message, level });
   if (task.logs.length > 200) {
     task.logs.splice(0, task.logs.length - 200);
   }

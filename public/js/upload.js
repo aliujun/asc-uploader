@@ -430,7 +430,10 @@ function renderTaskProgress(task) {
   const wrap = $('task-progress');
   const percent = task.stage === 'PUSHING_CHUNKS' ? (task.progress || 0) : (task.stage === 'DONE' ? 100 : 0);
   const logLines = (task.logs || [])
-    .map((l) => `[${new Date(l.time).toLocaleTimeString()}] ${escapeHtml(l.message)}`)
+    .map((l) => {
+      const text = `[${new Date(l.time).toLocaleTimeString()}] ${escapeHtml(l.message)}`;
+      return l.level === 'warn' || l.level === 'error' ? `<span class="log-line ${l.level}">${text}</span>` : text;
+    })
     .join('\n');
   wrap.innerHTML = `
     <div class="task-summary">
